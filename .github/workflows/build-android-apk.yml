@@ -4,6 +4,11 @@ on:
   workflow_dispatch:
   push:
     branches: [master, main]
+    paths-ignore:
+      - 'README.md'
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -34,9 +39,25 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease
 
+      - name: Prepare APK file
+        run: cp android/app/build/outputs/apk/release/app-release.apk MyCar-Tracker.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: mycar-tracker-android-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: MyCar-Tracker.apk
           retention-days: 30
+
+      - name: Publish GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: MyCar Tracker (Android APK)
+          body: |
+            Автоматическая сборка Android APK для **MyCar Tracker**.
+
+            Скачайте файл `MyCar-Tracker.apk` ниже и установите его на Android-устройство.
+          files: MyCar-Tracker.apk
+          make_latest: true
+          prerelease: false
